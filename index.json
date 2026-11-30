@@ -1,0 +1,247 @@
+{
+ "index": 1,
+ "serial": 1796082540,
+ "revoked_serial": 0,
+ "plugins": [
+  {
+   "id": "microwakeword",
+   "name": "microWakeWord",
+   "description": "The open wake word engine of ESPHome's voice satellites, with models you add. It hears the wake word less reliably than Amazon's engine.",
+   "author": "hassmic",
+   "author_key": "9f07fe7357a43b51415d0ec3aa9c446e6c512d89f2e87e01a57278c29b09794d",
+   "tier": "official",
+   "source": "https://github.com/Gamer92000/hassmic-plugin-microwakeword",
+   "versions": [
+    {
+     "version": 8,
+     "version_name": "8",
+     "requires": {
+      "core": 1,
+      "wake": 1,
+      "files": 1
+     },
+     "models": [
+      "*"
+     ],
+     "capabilities": {
+      "wake": true,
+      "files": 4
+     },
+     "commit": "f7de8624e1454ed1c9dbdb36f81afd8e24e6f251",
+     "workflow": ".github/workflows/release.yml",
+     "manifest": "9054422bb78b5ca4954826d74c947b10301e20765fb95abbd3f2d001660c0421",
+     "package": "packages/microwakeword-8.hmp",
+     "size": 143360,
+     "sha256": "d2a190b7da78c26f965820c3e8837dd14d9f9e83e8a717a67b6d067126afa6bf",
+     "release": "https://github.com/Gamer92000/hassmic-plugin-microwakeword/releases/download/v8/microwakeword-8.hmp",
+     "release_sha256": "8088d27d55a5e716b94ba53665d464f3a22e4644cf8fa7cdce0e57d4301512a3",
+     "attestation": "packages/microwakeword-8.hmp.sigstore.jsonl",
+     "attestation_sha256": "9ce2ee8c41ed99ed41232970f429777f1b0e14c6d5d9afbc14a1055067f9a3b6"
+    }
+   ]
+  },
+  {
+   "id": "sip",
+   "name": "Phone (SIP)",
+   "description": "The Echo as an extension of your phone system (Asterisk, FreePBX, a Fritz!Box): a doorbell or a phone can ring it, and Home Assistant can have it call one. A call rings until answered at the Echo. G.711, unencrypted: for your own network.",
+   "author": "arpena",
+   "author_key": "578b5fbfe143733e36f67147707d2b21e797817e370fc38017dd3887f475dccd",
+   "tier": "community",
+   "source": "https://github.com/arpena/hassmic-plugin-sip",
+   "versions": [
+    {
+     "version": 1,
+     "version_name": "0.1.0",
+     "requires": {
+      "core": 1,
+      "net.server": 1,
+      "net.udp": 1,
+      "call": 1,
+      "ha.entities": 1,
+      "ha.actions": 1
+     },
+     "models": [
+      "*"
+     ],
+     "capabilities": {
+      "net.server": [
+       {
+        "setting": "server",
+        "proto": "udp",
+        "ports": "setting:port"
+       }
+      ],
+      "net.udp": 2,
+      "call": true,
+      "ha.entities": [
+       {
+        "name": "phone",
+        "kind": "text_sensor",
+        "label": "Phone",
+        "icon": "mdi:phone",
+        "page": true
+       },
+       {
+        "name": "phone_with",
+        "kind": "text_sensor",
+        "label": "Phone with",
+        "icon": "mdi:card-account-phone",
+        "page": true
+       },
+       {
+        "name": "line",
+        "kind": "text_sensor",
+        "label": "Phone line",
+        "icon": "mdi:phone-check",
+        "page": true
+       },
+       {
+        "name": "result",
+        "kind": "event",
+        "label": "Phone result",
+        "icon": "mdi:phone-log",
+        "types": [
+         "connected",
+         "ringing",
+         "busy",
+         "declined",
+         "not_answered",
+         "not_found",
+         "cancelled",
+         "failed"
+        ]
+       }
+      ],
+      "ha.actions": [
+       {
+        "name": "call",
+        "label": "Call",
+        "calls": true,
+        "args": [
+         {
+          "name": "number",
+          "type": "string"
+         }
+        ]
+       },
+       {
+        "name": "hang_up",
+        "label": "Hang up",
+        "page": true
+       }
+      ]
+     },
+     "broad": [
+      "call"
+     ],
+     "commit": "df7f81845bdc25d41e17317f083d2cc28c32924e",
+     "workflow": ".github/workflows/release.yml",
+     "manifest": "a8a2d7f8fdce54bfdcd053afbaef8f22ca4d2fdf98ba031be7a636c07e034ca2",
+     "package": "packages/sip-1.hmp",
+     "size": 153600,
+     "sha256": "eef9ba602c084c6417a20696e7da4a1bdd010a5affeeb4402cafbdb22072b73d",
+     "release": "https://github.com/arpena/hassmic-plugin-sip/releases/download/v1/sip-1.hmp",
+     "release_sha256": "3883eee7ccfe8fec50f0c6267942da2caf5bde2e7a42b8fa3afdd4295d4671e6",
+     "attestation": "packages/sip-1.hmp.sigstore.jsonl",
+     "attestation_sha256": "9676483361366a69123008a7e1e2e05f797dc185bd04352d7ae9df4cf58f40a7"
+    }
+   ]
+  },
+  {
+   "id": "speaker-id",
+   "name": "Speaker ID",
+   "description": "Tells which of up to 3 voices spoke to this Echo, learning them by itself from the requests. Home Assistant gets Voice 1, 2 and 3 (on for the last speaker). The audio is not kept and never leaves the Echo.",
+   "author": "bebo-creator",
+   "author_key": "25610beb7acad0a721f6bcf4ed6550ef918001824bac09a3afb477dfbee06c4f",
+   "tier": "community",
+   "source": "https://github.com/bebo-creator/hassmic-plugin-speaker-id",
+   "versions": [
+    {
+     "version": 5,
+     "version_name": "0.4.0",
+     "requires": {
+      "core": 1,
+      "files": 1,
+      "storage": 1,
+      "request.audio": 1,
+      "ha.entities": 1,
+      "ha.actions": 1
+     },
+     "models": [
+      "*"
+     ],
+     "capabilities": {
+      "files": 16,
+      "storage": 16,
+      "request.audio": true,
+      "ha.entities": [
+       {
+        "name": "voice_1",
+        "kind": "binary_sensor",
+        "label": "Voice 1",
+        "icon": "mdi:account-voice",
+        "page": true
+       },
+       {
+        "name": "voice_2",
+        "kind": "binary_sensor",
+        "label": "Voice 2",
+        "icon": "mdi:account-voice",
+        "page": true
+       },
+       {
+        "name": "voice_3",
+        "kind": "binary_sensor",
+        "label": "Voice 3",
+        "icon": "mdi:account-voice",
+        "page": true
+       },
+       {
+        "name": "statistics",
+        "kind": "text_sensor",
+        "label": "Statistics",
+        "icon": "mdi:chart-box-outline",
+        "page": true
+       }
+      ],
+      "ha.actions": [
+       {
+        "name": "forget_1",
+        "label": "Forget voice 1",
+        "page": true
+       },
+       {
+        "name": "forget_2",
+        "label": "Forget voice 2",
+        "page": true
+       },
+       {
+        "name": "forget_3",
+        "label": "Forget voice 3",
+        "page": true
+       },
+       {
+        "name": "reset",
+        "label": "Forget all voices",
+        "page": true
+       }
+      ]
+     },
+     "broad": [
+      "request.audio"
+     ],
+     "commit": "8e5ad01387b78799ce4cc52f0836ddcd9fcdcb5f",
+     "workflow": ".github/workflows/release.yml",
+     "manifest": "5d8a5e542bccfe25af8b739dd102512671853e6c794a83fb29a9bb3993fc7818",
+     "package": "packages/speaker-id-5.hmp",
+     "size": 163840,
+     "sha256": "faba58500c71e5ae53b4bc5752fc35e6c550f69d669b8cf7bc5777879abf2ab0",
+     "release": "https://github.com/bebo-creator/hassmic-plugin-speaker-id/releases/download/v5/speaker-id-5.hmp",
+     "release_sha256": "2c5137e5435652f6605dd080b53c7a3d893ab381a8b2e2ffeb5bb4a163b5412e",
+     "attestation": "packages/speaker-id-5.hmp.sigstore.jsonl",
+     "attestation_sha256": "354f64945f90da819a293d27753881a7fb0ace39be86b960277b4e78c0f389fa"
+    }
+   ]
+  }
+ ]
+}
