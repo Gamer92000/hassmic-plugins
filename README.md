@@ -22,6 +22,12 @@ Pages. hassmic's plugin system itself is experimental and unreleased.
 | Plugin | What it is | Tier | Source |
 |---|---|---|---|
 | microWakeWord | The open wake word engine of ESPHome's voice satellites, with models you add | official | [hassmic-plugin-microwakeword](https://github.com/Gamer92000/hassmic-plugin-microwakeword) |
+| Phone (SIP) | The Echo as an extension of your phone system (Asterisk, FreePBX, a Fritz!Box) | community | [hassmic-plugin-sip](https://github.com/arpena/hassmic-plugin-sip) |
+| Speaker ID | Tells which of up to 3 voices spoke to this Echo, learning them by itself from the requests | community | [hassmic-plugin-speaker-id](https://github.com/bebo-creator/hassmic-plugin-speaker-id) |
+
+A pull request that enters a plugin adds its row here too: its entry's `name`, a short line of what it is, its `tier`
+and its `source` as the link. `make check` holds the table to `plugins/` (`tests/test_table.py`: one row per entry,
+with its name, tier and source, and none for a plugin not entered).
 
 ## Tiers
 
@@ -373,7 +379,8 @@ make check                      # the entries and the revocation list keep the r
                                 # release.yml, where those trees are beside this one; CI's siblings job checks them
                                 # out and runs it with --require, where a missing one fails), and every action a
                                 # release workflow uses, all the way down, by a commit of its own repository's, the
-                                # authors' copies of the reader the same text (tests/test_references.py)
+                                # authors' copies of the reader the same text (tests/test_references.py), and the
+                                # README's Plugins table one row per entry (tests/test_table.py)
 make site                       # fetch every package (each plugin's release asset; PREVIOUS=<published site>: what
                                 # it has is taken from there with its attestations' bundles), check each against its
                                 # entry, verify its attestation (gh, GH_TOKEN; INDEX_GH=<gh 2.105.0>, `sh tools/gh.sh

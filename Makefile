@@ -7,7 +7,8 @@
 #                   authors' copies of the reader the same text; tests/test_skim_fuzz.py: an action's metadata read
 #                   by skim as PyYAML reads it, skipped where PyYAML is not); the reading list in the same words in its eight
 #                   places (tests/test_reading.py: the sibling trees where they are there; index.yml's siblings job,
-#                   which no other job needs, checks them out and runs both with --require, where a missing one fails)
+#                   which no other job needs, checks them out and runs both with --require, where a missing one fails);
+#                   README.md's Plugins table one row per entry (tests/test_table.py)
 #   make site       fetch every entered package (what the published site PREVIOUS lists with the commit and workflow
 #                   the entry names, from there, with the bundle of its attestation; the rest from each plugin's own
 #                   release; one that cannot be had is left out, warned of) and build site/: each package checked
@@ -50,6 +51,7 @@ check:
 	python3 tests/test_references.py
 	python3 tests/test_skim_fuzz.py
 	python3 tests/test_reading.py
+	python3 tests/test_table.py
 
 build/throwaway.key:
 	@mkdir -p build
