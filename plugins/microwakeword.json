@@ -6,5 +6,13 @@
   "author_key": "9f07fe7357a43b51415d0ec3aa9c446e6c512d89f2e87e01a57278c29b09794d",
   "tier": "official",
   "source": "https://github.com/Gamer92000/hassmic-plugin-microwakeword",
-  "versions": []
+  "versions": [
+    {
+      "version": 8,
+      "commit": "f7de8624e1454ed1c9dbdb36f81afd8e24e6f251",
+      "workflow": ".github/workflows/release.yml",
+      "manifest": "9054422bb78b5ca4954826d74c947b10301e20765fb95abbd3f2d001660c0421",
+      "package": "https://github.com/Gamer92000/hassmic-plugin-microwakeword/releases/download/v8/microwakeword-8.hmp"
+    }
+  ]
 }

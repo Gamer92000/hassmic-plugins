@@ -10,12 +10,12 @@ place for plugins: every hassmic carries its public key (as hassmic's `keys/plug
 itself, on the settings page's "Browse plugins". It is a repository of its own so that nothing in it can touch a
 release of hassmic: its key signs the lists and the listings, and nothing of hassmic's.
 
-**State (2026-11-23):** the index lists, signs and verifies, and hassmic reads what it publishes (its tests build
+**State (2026-12-01):** the index lists, signs and verifies, and hassmic reads what it publishes (its tests build
 their stand-in site with this repository's `tools/index.py`). It builds nothing: every package, official and
 community alike, is its plugin's own release asset, built by that repository's GitHub Actions and attested so, and
-the index verifies the attestation before it lists a version (below, "Where a package comes from"). One plugin is
-entered and has no released version yet. Nothing is published, and the workflow has not run on GitHub yet. hassmic's
-plugin system itself is experimental and unreleased.
+the index verifies the attestation before it lists a version (below, "Where a package comes from"). Three plugins are
+entered, each with a released version (microWakeWord's first, version 8); the workflow publishes the site on GitHub
+Pages. hassmic's plugin system itself is experimental and unreleased.
 
 ## Plugins
 
