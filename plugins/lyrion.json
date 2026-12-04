@@ -1,0 +1,50 @@
+{
+  "id": "lyrion",
+  "name": "Lyrion Music Server player",
+  "description": "This Echo as a player of Lyrion Music Server (Squeezebox), as Squeezelite is: Lyrion plays to it, groups it with your other players and sets its volume. It finds Lyrion on your network and proposes it.",
+  "author": "Nortonko",
+  "author_key": "5e7dfef4ea093873c9928a187120027ee1b59fa0cfde9ab2a6f726065609300e",
+  "tier": "community",
+  "source": "https://github.com/Nortonko/hassmic-plugin-lyrion",
+  "versions": [
+    {
+      "version": 1,
+      "commit": "43b5d26a4076fa17f7f59106e3c5bf130b663182",
+      "workflow": ".github/workflows/release.yml",
+      "manifest": "a53b8d476a44a7b53f19be452cf8f997279b381131a9ce1634c4703e444d2391",
+      "package": "https://github.com/Nortonko/hassmic-plugin-lyrion/releases/download/v1/lyrion-1.hmp",
+      "signature": "6277f8184587707dbc9e453297f6aa7882dee552b6761b236266ed198acd8c9a051b25c40a2a46b0b92d0dff63030c2b3be4284ab8a1049b55790faf1dfdfc03",
+      "license_sha256": "81eb9e9fb9d651fe3693c4f121478b14fabc0e1f0188aaf31364da709d905746",
+      "capabilities": {
+        "storage": 1,
+        "audio.music": true,
+        "audio.volume": true,
+        "net.server": [
+          {
+            "setting": "server",
+            "proto": "tcp",
+            "ports": [
+              3483,
+              9000
+            ]
+          },
+          {
+            "setting": "server",
+            "proto": "tcp",
+            "ports": "setting:web_port"
+          }
+        ],
+        "net.discover": {
+          "udp": 3483,
+          "to": "broadcast"
+        },
+        "net.internet": [
+          {
+            "proto": "tcp",
+            "ports": "any"
+          }
+        ]
+      }
+    }
+  ]
+}
