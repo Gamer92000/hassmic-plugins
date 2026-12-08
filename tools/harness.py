@@ -45,12 +45,12 @@ TABLE = mkfilter.load(os.path.join(HERE, "filter.def"))
 # The scopes this tool knows (hassmic's sdk/messages.def: core and one per capability, in the manifest's names)
 SCOPES_KNOWN = ("core", "storage", "files", "state", "log.read", "log.read.full", "net.server", "net.lan", "net.internet", "net.udp",
                 "net.discover", "audio.music", "audio.volume", "call", "wake", "request.audio", "request.text", "ha.entities",
-                "ha.actions", "button")
+                "ha.actions", "button", "net.listen", "net.announce", "net.ptp")
 HELLO, WELCOME, REFUSED, CONFIG, READY, PING, PONG, STOP, OK, ERR = 1, 2, 3, 4, 5, 6, 7, 8, 10, 11
 FILES, STORE_GET, STORE_VALUE, STORE_PUT, STORE_DEL, CONNECT = 20, 40, 41, 42, 43, 60
 # what the plugin may send: the protocol's types from the plugin (messages.def: > or =); anything else is no message
 FROM_PLUGIN = {1, 5, 7, 10, 11, 21, 23, 24, 30, 32, 33, 36, 40, 42, 43, 50, 60, 61, 63, 64, 65, 66, 70, 71, 72, 75, 90, 91,
-               100, 103, 104, 105, 106}
+               100, 103, 104, 105, 106, 130, 140, 141, 150, 152}
 ERR_UNKNOWN, ERR_BAD, ERR_NOT_FOUND, ERR_FAILED, ERR_UNSET = 1, 3, 6, 7, 8
 REFUSED_SCOPES = 1                              # (messages.def's REFUSED why)
 SCOPE_NAME, SCOPES_MOST = 24, 255               # a HELLO's and a WELCOME's scope names (bytes) and their count: every

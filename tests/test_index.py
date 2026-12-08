@@ -510,6 +510,33 @@ for value, why in ((3483, "and nothing else"), ({"udp": 3483}, "to is"), ({"udp"
                    ({"udp": 2330, "to": "broadcast"}, "hassmic's own"), ({"udp": 28928, "to": "broadcast"}, "hassmic's own"), ({"udp": 28930, "to": "239.255.255.250"}, "hassmic's own"),
                    ({"udp": 28999, "to": "broadcast"}, "hassmic's own"), ({"udp": 53, "to": "broadcast"}, "asking the internet (DNS)"), ({"udp": 853, "to": "239.255.255.250"}, "asking the internet (DNS)")):
     refuses(f"net.discover {json.dumps(value)}: refused", why, capabilities=caps3(**{"net.discover": value}))
+# net.listen and net.announce (hassmic's docs/plugins.md 4.6, issue #206: AirPlay as a plugin), as the Echo reads them
+# (plugin_store.c ps_manifest_parse, announce_parse, ps_mdns_type_ok)
+AN = {"net.listen": 2, "net.udp": 1, "net.announce": [{"type": "_raop._tcp", "listen": 0}, {"type": "_airplay._tcp", "listen": 1}, {"type": "_hmtest._udp", "udp": 0},
+                                                      {"type": "_a-1._tcp", "listen": 0}]}
+takes("net.listen, and net.announce on its ports and net.udp's: built", capabilities=AN)
+for value, why in ((0, "1 to 4 ports"), (5, "1 to 4 ports"), (True, "1 to 4 ports"), ("2", "1 to 4 ports")):
+    refuses(f"net.listen {json.dumps(value)}: refused", why, capabilities=dict(AN, **{"net.listen": value}))
+for value, why in ((True, "is a list of"), ([], "has no entry"), ([{"type": "_raop._tcp", "listen": 0}] * 5, "4 entries at most"),
+                   ([{"type": "_raop._tcp", "listen": 0, "txt": "x"}], "and nothing else"), (["_raop._tcp"], "and nothing else"),
+                   ([{"listen": 0}], "\"type\" is a service type"), ([{"type": 5, "listen": 0}], "\"type\" is a service type"),
+                   ([{"type": "_raop._sctp", "listen": 0}], "a service type is"), ([{"type": "_RAOP._tcp", "listen": 0}], "a service type is"),
+                   ([{"type": "_abcdefghijklmnop._tcp", "listen": 0}], "a service type is"), ([{"type": "_-ab._tcp", "listen": 0}], "no - first"),
+                   ([{"type": "_ab-._tcp", "listen": 0}], "no - first"), ([{"type": "_a--b._tcp", "listen": 0}], "no - first"), ([{"type": "_123._tcp", "listen": 0}], "a letter"),
+                   ([{"type": "_esphomelib._tcp", "listen": 0}], "Home Assistant announces"), ([{"type": "_home-assistant._tcp", "listen": 0}], "Home Assistant announces"),
+                   ([{"type": "_adb-tls-connect._tcp", "listen": 0}], "Home Assistant announces"), ([{"type": "_meshcop._udp", "udp": 0}], "Home Assistant announces"), ([{"type": "_mass._tcp", "listen": 0}], "Home Assistant announces"),
+                   ([{"type": "_raop._tcp", "udp": 0}], "a port of net.listen"), ([{"type": "_raop._tcp", "listen": 0, "udp": 0}], "a port of net.listen"),
+                   ([{"type": "_x._udp", "listen": 0}], "a port of net.udp"), ([{"type": "_raop._tcp"}], "a port of net.listen"),
+                   ([{"type": "_raop._tcp", "listen": 2}], "does not have"), ([{"type": "_raop._tcp", "listen": -1}], "does not have"),
+                   ([{"type": "_raop._tcp", "listen": "0"}], "does not have"), ([{"type": "_x._udp", "udp": 1}], "does not have"),
+                   ([{"type": "_raop._tcp", "listen": 0}, {"type": "_raop._tcp", "listen": 0}], "the same port twice")):
+    refuses(f"net.announce {json.dumps(value)[:60]}: refused", why, capabilities=dict(AN, **{"net.announce": value}))
+refuses("net.announce without net.listen: refused", "does not have", capabilities={"net.announce": [{"type": "_raop._tcp", "listen": 0}]})
+refuses("net.listen beside wake: refused", "way out", capabilities={"wake": True, "net.listen": 1})
+# net.ptp (hassmic's docs/plugins.md 4.6 "As built", net.ptp: AirPlay 2's clock on UDP 319 and 320): a yes, nothing more
+takes("net.ptp: built", capabilities={"net.ptp": True})
+refuses("net.ptp: 1: refused", "true, or left out", capabilities={"net.ptp": 1})
+refuses("net.ptp beside wake: refused", "way out", capabilities={"wake": True, "net.ptp": True})
 for value, why in (([], "names no entity"), (True, "a list of entities"), ([dict(ENT, kind="light")], "no kind"), ([dict(ENT, name="A")], "a name is 1 to 32"),
                    ([{"name": "a", "kind": "sensor"}], "its label"), ([dict(ENT, label="")], "its label"), ([dict(ENT, kind="switch", unit="W")], "does not read"),
                    ([dict(ENT, icon="fa:x")], "an icon is"), ([dict(ENT, decimals=7)], "decimals 0 to 6"), ([{"name": "a", "kind": "number", "label": "A", "min": 5, "max": 5}], "min below max"),
@@ -849,7 +876,7 @@ def ref(g):
     if how == 6: return {g.choice(REFS): "x", "settings": g.choice(ROWS), "Setting": g.choice(ROWS), "setting ": "nope"}      # (keys are not read as texts)
     if how == 7: return {"setting": {"setting": g.choice(ROWS)}}
     return [g.choice(ROWS), {"to": "setting:server"}, {"setting": "port"}]
-PARAM = ("net.server", "net.lan", "net.internet", "net.udp", "net.discover", "ha.entities", "ha.actions")     # capabilities with a value (net.server and API 0.3's: read, below)
+PARAM = ("net.server", "net.lan", "net.internet", "net.udp", "net.discover", "ha.entities", "ha.actions", "net.listen", "net.announce")     # capabilities with a value (net.server and API 0.3's: read, below)
 def nets(g):
     """net.server's value, near what the Echo takes (plugin_store.c net_parse): RICH's rows, and every way one is not"""
     def entry():
@@ -865,7 +892,22 @@ def p4(g, cap):
     """API 0.3's capabilities with parameters, near what the Echo takes (plugin_store.c ps_manifest_parse's net.udp,
     discover_parse, entities_parse, actions_parse), and every way one is not"""
     pick = lambda *xs: copy.deepcopy(g.choice(xs))
-    if cap == "net.udp": return pick(1, 2, 4, 0, 5, -1, True, "2", 2.0, [2], None)
+    if cap in ("net.udp", "net.listen"): return pick(1, 2, 4, 0, 5, -1, True, "2", 2.0, [2], None)
+    if cap == "net.announce":
+        # (the entries name ports of net.listen and net.udp: the manifest asks for those now and then, or not)
+        def ann():
+            t = pick("_raop._tcp", "_airplay._tcp", "_hmtest._udp", "_spotify-connect._tcp", "_a._tcp", "_a-b._udp", "_-ab._tcp", "_ab-._tcp", "_a--b._tcp",
+                     "_123._tcp", "_RAOP._tcp", "_raop._sctp", "raop._tcp", "_raop.tcp", "_abcdefghijklmnop._tcp", "_abcdefghijklmno._tcp", "_esphomelib._tcp",
+                     "_home-assistant._tcp", "_adb._tcp", "_wyoming._udp", "_meshcop._udp", "", 5, None, "_x" + "y" * 30 + "._tcp")
+            e = {"type": t}
+            k = g.choice(("listen", "listen", "udp", "udp", "both", "none"))
+            for key in (("listen", "udp") if k == "both" else () if k == "none" else (k,)):
+                e[key] = pick(0, 0, 1, 3, 4, -1, "0", 0.0, True, None)
+            if g.random() < 0.1: e[g.choice(("port", "name", "txt"))] = pick(1, "x")
+            return e
+        v = [ann() for _ in range(g.choice((1, 1, 2, 4, 5, 0)))]
+        if v and g.random() < 0.1: v.append(copy.deepcopy(v[0]))
+        return g.choice((v, v, v, v, v[0] if v else {}, True))
     if cap == "net.discover":
         v = {"udp": pick(3483, 1900, 1, 65535, 5555, 0, 65536, "3483", 3483.0, None, 2330, 28928, 28930, 28999, 29000, 28927, 53, 853), "to": pick("broadcast", "broadcast", "239.255.255.250", "224.0.0.1", "239.255.255.255",
              "240.0.0.1", "223.255.255.255", "10.0.0.255", "239.255.255.025", "239.1.1", "Broadcast", "", "239.255.255.250 ", 5)}
@@ -1033,7 +1075,10 @@ def changed(rng):
             if rng.random() < 0.8: m["capabilities"].pop("wake", None)
             cap = rng.choice(PARAM)
             m["capabilities"][cap] = (nets(rng) if cap == "net.server" else reach(rng) if cap in ("net.lan", "net.internet") else p4(rng, cap)) \
-                if cap in ("net.server", "net.lan", "net.internet", "net.udp", "net.discover", "ha.entities", "ha.actions") and rng.random() < 0.8 else ref(rng)
+                if rng.random() < 0.8 else ref(rng)
+            if cap == "net.announce" and rng.random() < 0.7:  # (the ports its entries name)
+                m["capabilities"][rng.choice(("net.listen", "net.udp"))] = p4(rng, "net.listen")
+                if rng.random() < 0.5: m["capabilities"]["net.udp" if "net.listen" in m["capabilities"] else "net.listen"] = p4(rng, "net.listen")
             if settings and rng.random() < 0.25:            # and now and then the row it names goes, or becomes a file list's name
                 s = rng.choice(settings)
                 if rng.random() < 0.5 and s in m["settings"]: m["settings"].remove(s)

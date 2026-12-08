@@ -18,6 +18,15 @@ def reach_line(words, v):
         return words
 
 
+def announce_line(v):
+    """net.announce's line as hassmic's ps_cap_line makes it: each entry's type and the port it is on"""
+    try:
+        return "Announces itself on your network, for devices to find (" + "; ".join(
+            f"{x['type']} on its {'UDP' if 'udp' in x else 'TCP'} port {(x['udp'] if 'udp' in x else x['listen']) + 1}" for x in v) + ")"
+    except (TypeError, KeyError, AttributeError):
+        return "Announces itself on your network, for devices to find"
+
+
 # hassmic's plugin_store.c ps_cap_line, word for word where the index has what the Echo fills in: the page says
 # what the dialog on the Echo will say.  One a later hassmic adds and this does not know yet is shown by its name.
 CAP_WORDS = {
@@ -40,9 +49,12 @@ CAP_WORDS = {
     "ha.entities": lambda v, x: "Shows in Home Assistant",
     "ha.actions": lambda v, x: "Home Assistant can tell it what to do",
     "button": lambda v, x: "Hears presses of this Echo's buttons, as Home Assistant's \"Button\" does",
+    "net.listen": lambda v, x: f"Takes connections from devices on your network ({v} TCP port{'' if v == 1 else 's'} of its own)",
+    "net.announce": lambda v, x: announce_line(v),
+    "net.ptp": lambda v, x: "Keeps time with AirPlay 2 speakers and other devices on your network (PTP, UDP ports 319 and 320)",
 }
 # the ones that reach past the Echo or hear more than the wake word: marked, so they stand out in a list
-CAP_LOUD = {"net.lan", "net.internet", "net.udp", "net.discover", "request.audio", "request.text", "log.read.full", "call", "audio.music"}
+CAP_LOUD = {"net.lan", "net.internet", "net.udp", "net.discover", "net.listen", "net.announce", "net.ptp", "request.audio", "request.text", "log.read.full", "call", "audio.music"}
 
 
 def fingerprint(key_hex):
@@ -104,7 +116,7 @@ def version_block(p, v, revoked, newest):
     # flagged (hassmic's docs/plugins.md 3.3, 5.3): it hears every request and has a way out; the Echo asks for its
     # button twice, the second time on a screen of its own (plugin_store.c ps_second, in the same words)
     if "request.audio" in v["capabilities"] and any(c.startswith("net.") for c in v["capabilities"]):
-        to = [w for c, w in (("net.internet", "the internet"), ("net.lan|net.udp|net.discover", "your network"), ("net.server", "the server you enter"))
+        to = [w for c, w in (("net.internet", "the internet"), ("net.lan|net.udp|net.discover|net.listen|net.announce|net.ptp", "your network"), ("net.server", "the server you enter"))
               if any(k in v["capabilities"] for k in c.split("|"))]
         out.append(f'<p class="flag"><strong>Hears every request and can send what it hears to {e(" and ".join(to) if len(to) < 3 else ", ".join(to[:2]) + " and " + to[2])}.</strong> '
                    'The Echo asks for its action button twice for it, the second time on a screen of its own.</p>')

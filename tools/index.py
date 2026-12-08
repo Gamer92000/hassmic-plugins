@@ -440,11 +440,12 @@ def load(root, previous=None):
 MANIFEST_MAX = 32768                            # plugin_store.c:53
 CAPS = ("storage", "files", "state", "log.read", "log.read.full", "net.server", "net.lan", "net.internet", "net.udp",
         "net.discover", "audio.music", "audio.volume", "call", "wake", "request.audio", "request.text", "ha.entities",
-        "ha.actions", "button")                 # cap_names, plugin_store.c:76 (button: bit 18)
+        "ha.actions", "button", "net.listen", "net.announce", "net.ptp")  # cap_names, plugin_store.c:76 (button: bit 18,
+                                                                    # net.listen 19, net.announce 20, net.ptp 21)
 assert all(CAP.fullmatch(c) for c in CAPS) and CAP_LONGEST <= BOUNDS["CAP_NAME_MAX"] and not CAP.fullmatch("a" * (CAP_LONGEST + 1)), \
     "a capability's name an Echo keeps whole: CAP takes none over CAP_NAME_MAX bytes"
 # capabilities that are a yes and nothing more: CAPS_PLAIN, plugin_store.c (ps_manifest_parse's)
-CAPS_PLAIN = ("state", "log.read", "log.read.full", "audio.music", "audio.volume", "call", "wake", "request.audio", "request.text", "button")
+CAPS_PLAIN = ("state", "log.read", "log.read.full", "audio.music", "audio.volume", "call", "wake", "request.audio", "request.text", "button", "net.ptp")
 # The scopes of the plugin protocol (hassmic's sdk/PROTOCOL.md "Versions", sdk/messages.def's scope lines, plugmsg.h
 # PM_SCOPE_*): core, which every plugin speaks, and one per capability, each with the newest version any hassmic has.
 # A manifest's "requires" names the least version of each scope it speaks (core and the scope of every capability it
@@ -454,7 +455,8 @@ CAPS_PLAIN = ("state", "log.read", "log.read.full", "audio.music", "audio.volume
 # table to plugmsg.h's PM_SCOPE_VERSION_* (and the C harness to pm_scope_name, pm_scope_version)
 SCOPES = {"core": 1, "storage": 1, "files": 1, "state": 1, "log.read": 1, "log.read.full": 1, "net.server": 1, "net.lan": 1,
           "net.internet": 1, "net.udp": 1, "net.discover": 1, "audio.music": 1, "audio.volume": 1, "call": 1, "wake": 1,
-          "request.audio": 1, "request.text": 1, "ha.entities": 1, "ha.actions": 1, "button": 1}
+          "request.audio": 1, "request.text": 1, "ha.entities": 1, "ha.actions": 1, "button": 1,
+          "net.listen": 1, "net.announce": 1, "net.ptp": 1}
 assert set(SCOPES) == {"core", *CAPS} and all(SCOPE.fullmatch(x) for x in SCOPES), "a scope per capability, and core"
 # The manifest's keys where they stand, with the scope and the version of it that brought each: hassmic's
 # sdk/messages.def "keys" lines (plugmsg.h pm_key, plugin_store.c keys_versioned), line for line; the tests hold the
@@ -478,12 +480,21 @@ KEY_LINES = (("manifest", "core", 1, "id name author version version_name source
              ("ha.entities.select", "ha.entities", 1, "name kind label icon page options"),
              ("ha.entities.event", "ha.entities", 1, "name kind label icon page types"),
              ("ha.actions", "ha.actions", 1, "name label args page calls"),
-             ("ha.actions.arg", "ha.actions", 1, "name type"))
+             ("ha.actions.arg", "ha.actions", 1, "name type"),
+             ("net.announce", "net.announce", 1, "type listen udp"))
 KEYS = {(c, k): (sc, v) for c, sc, v, ks in KEY_LINES for k in ks.split()}
 assert all(sc in SCOPES and 1 <= v <= SCOPES[sc] for sc, v in KEYS.values()), "each key of a scope at a version no hassmic lacks"
 NET_MOST, PORTS_MOST = 4, 8                     # plugin_store.h PS_NET, PS_PORTS
 DNS_PORTS = (53, 853)                           # plugin_store.h PS_PORT_RELAY: never net.lan's nor net.discover's
 UDP_MOST, ENTITIES_MOST, ACTIONS_MOST, ARGS_MOST, TYPES_MOST = 4, 16, 8, 4, 8     # plugin_store.h PS_UDP_MAX, PS_ENTITIES, PS_ACTIONS, PS_ARGS, PS_TYPES
+LISTEN_MOST, ANNOUNCE_MOST = 4, 4               # plugin_store.h PS_LISTEN_MAX, PS_ANNOUNCE
+# net.announce's types (plugin_store.c ps_mdns_type_ok): "_<name>._tcp" or "._udp", the name 1 to 15 of a-z, 0-9 and -
+# with a letter in it and no - first, last or twice in a row (RFC 6335), and none of these: the types the Echo announces
+# itself (ESPHome, Wyoming, Sendspin, the radio's, adb's) or that Home Assistant, Music Assistant and their apps look
+# for, which a plugin's announcement would pass for
+MDNS_TYPE = re.compile(r"_([a-z0-9-]{1,15})\._(tcp|udp)")
+MDNS_OWN = ("esphomelib", "wyoming", "sendspin", "sendspin-server", "zigbee-coordinator", "meshcop", "meshcop-e", "trel",
+            "srpl-tls", "adb", "adb-tls-connect", "adb-tls-pairing", "home-assistant", "mass")
 ENTITY_KINDS = ("binary_sensor", "sensor", "text_sensor", "switch", "button", "number", "select", "event")       # ps_entity_kind
 # the kinds with a state ("page": true only there; each kind's keys: KEYS, "ha.entities.<kind>")
 PAGE_KINDS = ("binary_sensor", "sensor", "text_sensor", "switch", "number", "select")
@@ -665,7 +676,7 @@ def unmet(requires, table=None):
 #                 can be in is no plugin to list)
 #   capabilities
 #   16  :650-651  capabilities: needed, an object
-#   17  :655-657  each key is one of the 19 names (CAPS)
+#   17  :655-657  each key is one of the 22 names (CAPS)
 #   18  :658      none twice (rule 7 refused it before)
 #   19  :659      no false and no null as a value: left out instead
 #   20  :660      one without parameters (CAPS_PLAIN, :612) is true
@@ -677,8 +688,8 @@ def unmet(requires, table=None):
 #                 setting, a file list's item, its files and its fields, and each capability's entries (as each is
 #                 read), a key that a later version of its scope brought than the manifest requires of it, or one of
 #                 a scope it does not require, refuses the manifest; a key no version has is refused in a
-#                 capability's entries (net.server, net.discover, net.lan, net.internet, ha.entities by kind,
-#                 ha.actions and their args: strict) and left alone elsewhere
+#                 capability's entries (net.server, net.discover, net.lan, net.internet, net.announce, ha.entities by
+#                 kind, ha.actions and their args: strict) and left alone elsewhere
 #   21  :662      storage: a whole number, 1 to 1024 (kB)
 #   22  :663      files: a whole number, 1 to 64 (MB)
 #   22a net_parse net.server (net.server 1): a list of 1 to 4 objects, each with exactly the keys setting, proto and ports:
@@ -689,6 +700,12 @@ def unmet(requires, table=None):
 #                 a review of hassmic 08399dc: a default reached the author's server with nothing typed).  Asked
 #                 after rule 45
 #   22b ps_manifest_parse net.udp (net.udp 1): a whole number, 1 to 4 (its ports of its own)
+#   22g ps_manifest_parse net.listen (net.listen 1): a whole number, 1 to 4 (its TCP ports of its own)
+#   22h announce_parse net.announce (net.announce 1): a list of 1 to 4 objects of the keys type, listen, udp: type a
+#                 text, "_<name>._tcp" or "._udp" (MDNS_TYPE: the name 1 to 15 of a-z, 0-9 and -, a letter in it, no -
+#                 first, last or twice in a row; none of MDNS_OWN); a ._tcp type has listen and not udp, a ._udp type
+#                 udp and not listen, a whole number from 0 below net.listen's (net.udp's) count, which the manifest
+#                 asks for; no type on the same entry twice
 #   22c discover_parse net.discover (net.discover 1): an object of exactly udp and to: udp a whole number 1 to 65535, not 5555,
 #                 not 2330 and not 28928 to 28999 (hassmic's own ports: a broadcast comes back to the Echo's own
 #                 sockets; a review of hassmic efde36e, A1), not DNS's 53 or 853 (DNS_PORTS: the router's forwarder
@@ -764,7 +781,7 @@ def unmet(requires, table=None):
 #   48            the index's own, stricter than any Echo (hassmic's docs/plugins.md 3.3, 5.3): a community plugin with
 #                 request.audio (it hears every request) and net.internet together is not listed.  An Echo takes such a package where it is official, after two presses of
 #                 its action button (plugin_store.c ps_second); the rule is the index's for good.
-#                 With net.lan, net.server, net.udp or net.discover it is listed, and flagged on the page (page.py:
+#                 With net.lan, net.server, net.udp, net.discover, net.listen, net.announce or net.ptp it is listed, and flagged on the page (page.py:
 #                 the Echo asks for its button twice, the second time on a screen of its own, plugin_store.c ps_second)
 # Not here: what one build lacks (requires_parse against the build's own versions, "needs a newer hassmic"; the
 # index refuses only what no hassmic has, rule 11, and lists the version's "requires"), what an Echo holds against a
@@ -860,6 +877,8 @@ def manifest_check(raw, what, tier, model=None):
         whole(caps, "storage", 0, 1, 1024, "capabilities: \"storage\" is 1 to 1024 (kB), a whole number")
     if "net.udp" in caps:                                                                           # 22b
         whole(caps, "net.udp", 0, 1, UDP_MOST, f"\"net.udp\": 1 to {UDP_MOST} ports, a whole number")
+    if "net.listen" in caps:                                                                        # 22g
+        whole(caps, "net.listen", 0, 1, LISTEN_MOST, f"\"net.listen\": 1 to {LISTEN_MOST} ports, a whole number")
     if "files" in caps:                                                                             # 22
         whole(caps, "files", 0, 1, 64, "capabilities: \"files\" is 1 to 64 (MB), a whole number")
     for name in req:                                                                                # 17a
@@ -1045,6 +1064,41 @@ def manifest_check(raw, what, tier, model=None):
             bad("\"net.discover\": to is \"broadcast\" or a multicast group (224.0.0.0 to 239.255.255.255)")
         if g and ".".join(str(int(x)) for x in g.groups()) != to:
             bad("\"net.discover\": the group is written a.b.c.d, without zeros in front")
+
+    if "net.announce" in caps:                                                                      # 22h
+        v, seen = caps["net.announce"], set()
+        if not isinstance(v, list):
+            bad("\"net.announce\" is a list of {\"type\", \"listen\" or \"udp\"}")
+        if len(v) > ANNOUNCE_MOST:
+            bad(f"\"net.announce\": {ANNOUNCE_MOST} entries at most")
+        for e in v:
+            if not isinstance(e, dict) or not versioned(e, "net.announce", True):
+                bad("\"net.announce\": an entry is {\"type\": \"_<name>._tcp\", \"listen\": <entry>} or {\"type\": \"_<name>._udp\", \"udp\": <entry>}, and nothing else")
+            t = e.get("type")
+            if not shown(t, 25):                                    # (PS_MDNS_TYPE: tstr's buffer)
+                bad("\"net.announce\": an entry's \"type\" is a service type, \"_<name>._tcp\" or \"._udp\"")
+            g = MDNS_TYPE.fullmatch(t)
+            if not g:
+                bad("\"net.announce\": a service type is \"_<name>._tcp\" or \"_<name>._udp\", its name 1 to 15 of a-z, 0-9 and -")
+            nm = g.group(1)
+            if nm[0] == "-" or nm[-1] == "-" or "--" in nm:
+                bad("\"net.announce\": a service type's name has no - first, last or twice in a row")
+            if not re.search(r"[a-z]", nm):
+                bad("\"net.announce\": a service type's name has a letter in it")
+            if nm in MDNS_OWN:
+                bad(f"\"net.announce\": \"{t}\" is a service the Echo or Home Assistant announces, or that would pass for one")
+            udp = g.group(2) == "udp"
+            key, other, of = ("udp", "listen", "net.udp") if udp else ("listen", "udp", "net.listen")
+            if key not in e or other in e:
+                bad(f"\"net.announce\": {t} is announced on a port of {of} (\"{key}\": <entry>)")
+            n = e[key]
+            if not (type(n) is Whole and n.raw != "-0" and 0 <= n < (caps.get(of, 0) if type(caps.get(of)) is Whole else 0)):
+                bad(f"\"net.announce\": {t} names an entry of {of} it does not have (from 0, fewer than its count)")
+            if (t, int(n)) in seen:
+                bad(f"\"net.announce\": {t} on the same port twice")
+            seen.add((t, int(n)))
+        if not v:
+            bad("\"net.announce\" has no entry")
 
     for name in ("net.lan", "net.internet"):                                                        # 22f
         if name not in caps:
