@@ -1,0 +1,38 @@
+{
+  "id": "airplay2",
+  "name": "AirPlay 2",
+  "description": "An AirPlay 2 receiver: the Echo shows up in the AirPlay menu of iPhones, iPads and Macs and plays what they send, alone or grouped with other AirPlay 2 speakers.",
+  "author": "Adrian Tukendorf",
+  "author_key": "fb179a2915206e81d5eb27fd098ce494c38b1a969fee03859970442d7f4b1300",
+  "tier": "community",
+  "source": "https://github.com/tukies/hassmic-plugin-airplay2",
+  "versions": [
+    {
+      "version": 2,
+      "commit": "a0b5f9edf82dee539b11ac2d4955b73b8d6a40ab",
+      "workflow": ".github/workflows/release.yml",
+      "manifest": "50cdef54e60fc9cd541b5ea0a765f8ce839480b6d2c4244216a9ef4f0f36bdaf",
+      "package": "https://github.com/tukies/hassmic-plugin-airplay2/releases/download/v2/airplay2-2.hmp",
+      "signature": "4e1ac89e34915cc2a56ee7392f66aede5ac524661061b58118fe74b184fc98d40ad391bec2df32739ad0dbf49cda6cf08779baa52b4d6bf845794d1e1f4c910a",
+      "license_sha256": "31b352970ebceb0efab0b6b0700a5537a4e821bd8ee126801b7a821f85c552f7",
+      "capabilities": {
+        "storage": 16,
+        "net.listen": 4,
+        "net.udp": 2,
+        "net.ptp": true,
+        "net.announce": [
+          {
+            "type": "_airplay._tcp",
+            "listen": 0
+          },
+          {
+            "type": "_raop._tcp",
+            "listen": 0
+          }
+        ],
+        "audio.music": true,
+        "audio.volume": true
+      }
+    }
+  ]
+}
