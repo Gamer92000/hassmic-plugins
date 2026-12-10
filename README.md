@@ -22,6 +22,7 @@ Pages. hassmic's plugin system itself is experimental and unreleased.
 | Plugin | What it is | Tier | Source |
 |---|---|---|---|
 | microWakeWord | The open wake word engine of ESPHome's voice satellites, with models you add | official | [hassmic-plugin-microwakeword](https://github.com/Gamer92000/hassmic-plugin-microwakeword) |
+| AirPlay 2 | The Echo as an AirPlay 2 speaker for iPhones, iPads and Macs, alone or grouped with other AirPlay 2 speakers | community | [hassmic-plugin-airplay2](https://github.com/tukies/hassmic-plugin-airplay2) |
 | Lyrion Music Server player | The Echo as a Squeezebox player of Lyrion Music Server, synced with your other players | community | [hassmic-plugin-lyrion](https://github.com/Nortonko/hassmic-plugin-lyrion) |
 | Phone (SIP) | The Echo as an extension of your phone system (Asterisk, FreePBX, a Fritz!Box) | community | [hassmic-plugin-sip](https://github.com/arpena/hassmic-plugin-sip) |
 | Speaker ID | Tells which of up to 3 voices spoke to this Echo, learning them by itself from the requests | community | [hassmic-plugin-speaker-id](https://github.com/bebo-creator/hassmic-plugin-speaker-id) |
