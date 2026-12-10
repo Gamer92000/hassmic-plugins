@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta name="referrer" content="no-referrer">
+<title>hassmic plugins</title>
+<meta name="description" content="Plugins for hassmic, which turns Amazon Echos into Home Assistant voice satellites: what each may do, and its package to download.">
+<style>
+:root {
+  --bg: #f6f7f9; --card: #ffffff; --text: #16191d; --dim: #5d6672; --line: #dfe3e8; --accent: #0b6bcb;
+  --accent-text: #ffffff; --official: #0f7b4f; --official-bg: #e3f4ec; --community: #8a5a00; --community-bg: #fbf0d9;
+  --warn: #9c3d00; --warn-bg: #fdeee3; --bad: #a3122a; --bad-bg: #fbe5e9; --code: #eef0f3;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111418; --card: #1a1e24; --text: #e6e9ed; --dim: #9aa4b0; --line: #2c323a; --accent: #4fa3ff;
+    --accent-text: #0b1520; --official: #5fd39e; --official-bg: #13301f; --community: #f0c060; --community-bg: #322710;
+    --warn: #ffb27a; --warn-bg: #33200f; --bad: #ff8a9b; --bad-bg: #3a1219; --code: #232932;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main, .top-inner, footer { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+a { color: var(--accent); }
+code { font: 0.86em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code);
+  padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+.top { background: var(--card); border-bottom: 1px solid var(--line); padding: 28px 0 20px; }
+h1 { margin: 0 0 4px; font-size: 1.7rem; letter-spacing: -0.01em; }
+.lead { margin: 0 0 18px; color: var(--dim); max-width: 62ch; }
+.search { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.search input { flex: 1 1 260px; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); color: var(--text); }
+.search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.chips { display: flex; gap: 6px; }
+.chips button { font: inherit; font-size: 0.9rem; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--text); cursor: pointer; }
+.chips button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.count { color: var(--dim); font-size: 0.9rem; margin: 18px 0 10px; }
+.plugin { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin: 0 0 14px; }
+.plugin header { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
+.plugin h2 { margin: 0; font-size: 1.25rem; }
+.plugin h2 a { color: inherit; text-decoration: none; }
+.plugin h2 a:hover { text-decoration: underline; }
+.tier { font-size: 0.78rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; }
+.tier.official { color: var(--official); background: var(--official-bg); }
+.tier.community { color: var(--community); background: var(--community-bg); }
+.desc { margin: 8px 0 4px; }
+.who, .dim { color: var(--dim); }
+.who { font-size: 0.92rem; margin: 0 0 12px; }
+.small { font-size: 0.82rem; }
+.none { color: var(--dim); font-style: italic; margin: 6px 0 0; }
+.version { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.vhead { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.vname { font-weight: 600; }
+.meta { color: var(--dim); font-size: 0.88rem; }
+.get { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 10px 0; }
+.download { display: inline-block; background: var(--accent); color: var(--accent-text); text-decoration: none;
+  padding: 8px 14px; border-radius: 8px; font-weight: 600; }
+.download:hover { filter: brightness(1.08); }
+.sha { font-size: 0.82rem; color: var(--dim); display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; min-width: 0; }
+.copy { font: inherit; font-size: 0.78rem; padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg); color: var(--text); cursor: pointer; }
+.said { margin: 10px 0 4px; font-size: 0.92rem; }
+.caps { margin: 0 0 8px; padding: 0; list-style: none; }
+.caps li { padding: 4px 0 4px 12px; border-left: 3px solid var(--line); margin: 3px 0; }
+.caps li.loud { border-left-color: var(--warn); }
+.cap { display: inline-block; font: 0.78rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--dim);
+  min-width: 7.5em; }
+@media (max-width: 560px) { .cap { display: block; min-width: 0; } .sha code { word-break: break-all; } }
+.speaks { margin: 6px 0 0; font-size: 0.85rem; }
+.flag { background: var(--warn-bg); color: var(--warn); padding: 8px 12px; border-radius: 8px; margin: 10px 0; }
+.withdrawn { background: var(--bad-bg); color: var(--bad); padding: 8px 12px; border-radius: 8px; margin: 10px 0; }
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--accent); }
+.howto { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px 20px 10px; margin: 26px 0 14px; }
+.howto h2 { font-size: 1.1rem; }
+.howto ol { padding-left: 1.3em; }
+.howto li { margin: 4px 0; }
+footer { color: var(--dim); font-size: 0.85rem; padding-bottom: 40px; }
+.hidden { display: none; }
+#empty { color: var(--dim); }
+</style>
+</head>
+<body>
+<div class="top"><div class="top-inner">
+<h1>hassmic plugins</h1>
+<p class="lead">Programs that run beside <a href="https://github.com/Gamer92000/echo-dot-assist" rel="noopener">hassmic</a>
+on an Echo, each in a sandbox, with only the powers you accept with the Echo's action button.
+Plugins are experimental: switch them on under Plugins on the Echo's settings page.</p>
+<div class="search" role="search">
+<input id="q" type="search" placeholder="Search plugins: name, what it does, a capability" aria-label="Search plugins" autocomplete="off">
+<div class="chips" role="group" aria-label="Tier">
+<button type="button" data-tier="" aria-pressed="true">All</button>
+<button type="button" data-tier="official" aria-pressed="false">Official</button>
+<button type="button" data-tier="community" aria-pressed="false">Community</button>
+</div>
+</div>
+</div></div>
+<main>
+<p class="count" id="count" aria-live="polite">5 plugins</p>
+<div id="list"><article class="plugin" id="microwakeword" data-tier="official" data-words="microwakeword microwakeword the open wake word engine of esphome&#x27;s voice satellites, with models you add. it hears the wake word less reliably than amazon&#x27;s engine. hassmic official wake files hears this echo&#x27;s microphone all the time, to listen for its wake words reads the files you give it on its page (wake word models, up to 4 mb)"><header><h2><a href="#microwakeword">microWakeWord</a></h2><span class="tier official">Official</span></header><p class="desc">The open wake word engine of ESPHome&#x27;s voice satellites, with models you add. It hears the wake word less reliably than Amazon&#x27;s engine.</p><p class="who">By hassmic · <a href="https://github.com/Gamer92000/hassmic-plugin-microwakeword" rel="noopener">source</a> · author key <code title="Compare with what the Echo shows before you press its button">40c6 f1ec 861f 8c38</code></p><div class="version newest"><div class="vhead"><span class="vname">Version 8</span><span class="meta">140 kB · licence MIT · up to 16 MB of memory · every Echo</span></div><p class="speaks dim">Speaks core 1, wake 1, files 1</p><p class="get"><a class="download" href="packages/microwakeword-8.hmp" download>Download microwakeword-8.hmp</a><span class="sha" title="SHA-256 of the package">SHA-256 <code>b0f074656fd082895ab0c3ce65e815c018cc2d2923c44d67924b14fb999d025e</code><button type="button" class="copy" data-copy="b0f074656fd082895ab0c3ce65e815c018cc2d2923c44d67924b14fb999d025e" aria-label="Copy the SHA-256">Copy</button></span></p><p class="said">The Echo asks you to accept that it:</p><ul class="caps"><li><span class="cap">wake</span> Hears this Echo&#x27;s microphone all the time, to listen for its wake words</li><li><span class="cap">files</span> Reads the files you give it on its page (Wake word models, up to 4 MB)</li></ul><p class="dim small">Manifest digest <code>9054422bb78b5ca4954826d74c947b10301e20765fb95abbd3f2d001660c0421</code>. Built by its repository's GitHub Actions from <a href="https://github.com/Gamer92000/hassmic-plugin-microwakeword" rel="noopener">its source</a> at <code>f7de8624e145</code>, in its workflow <code>.github/workflows/release.yml</code> for the push of the tag <code>v8</code>, on a machine GitHub hosts, and attested so (<a href="packages/microwakeword-8.hmp.sigstore.jsonl">provenance</a>): this index checked that before it listed it. That says which workflow of which commit built it, not what the workflow does. To check it again: <code>gh attestation verify microwakeword-8.hmp --repo Gamer92000/hassmic-plugin-microwakeword --source-digest f7de8624e1454ed1c9dbdb36f81afd8e24e6f251 --source-ref refs/tags/v8 --cert-identity-regex &#x27;^https://github\.com/(?i:Gamer92000/hassmic-plugin-microwakeword)/\.github/workflows/release\.yml@refs/tags/v8$&#x27; --signer-digest f7de8624e1454ed1c9dbdb36f81afd8e24e6f251 --deny-self-hosted-runners --predicate-type https://slsa.dev/provenance/v1 --cert-oidc-issuer https://token.actions.githubusercontent.com --format json --bundle microwakeword-8.hmp.sigstore.jsonl</code> on <a href="https://github.com/Gamer92000/hassmic-plugin-microwakeword/releases/download/v8/microwakeword-8.hmp" rel="noopener">the release asset</a> (SHA-256 <code>8088d27d55a5e716b94ba53665d464f3a22e4644cf8fa7cdce0e57d4301512a3</code>; the package here is that one with the index's listing added).</p></div></article><article class="plugin" id="airplay2" data-tier="community" data-words="airplay2 airplay 2 an airplay 2 receiver: the echo shows up in the airplay menu of iphones, ipads and macs and plays what they send, alone or grouped with other airplay 2 speakers. adrian tukendorf community storage net.listen net.udp net.ptp net.announce audio.music audio.volume keeps up to 16 kb of its own data on this echo takes connections from devices on your network (4 tcp ports of its own) can be reached from your network keeps time with airplay 2 speakers and other devices on your network (ptp, udp ports 319 and 320) announces itself on your network, for devices to find (_airplay._tcp on its tcp port 1; _raop._tcp on its tcp port 1) plays sound on this echo&#x27;s speaker, whenever it likes changes this echo&#x27;s volume"><header><h2><a href="#airplay2">AirPlay 2</a></h2><span class="tier community">Community</span></header><p class="desc">An AirPlay 2 receiver: the Echo shows up in the AirPlay menu of iPhones, iPads and Macs and plays what they send, alone or grouped with other AirPlay 2 speakers.</p><p class="flag">Not reviewed: a community plugin. Nobody of hassmic's has read its code; what it may do is only what the Echo asks you to accept.</p><p class="who">By Adrian Tukendorf · <a href="https://github.com/tukies/hassmic-plugin-airplay2" rel="noopener">source</a> · author key <code title="Compare with what the Echo shows before you press its button">919a 8edd 1fa7 dee8</code></p><div class="version newest"><div class="vhead"><span class="vname">Version 0.1.1</span> <span class="dim">(2)</span><span class="meta">1.0 MB · licence MIT · up to 48 MB of memory · every Echo</span></div><p class="speaks dim">Speaks core 1, storage 1, net.listen 1, net.announce 1, net.udp 1, net.ptp 1, audio.music 1, audio.volume 1</p><p class="get"><a class="download" href="packages/airplay2-2.hmp" download>Download airplay2-2.hmp</a><span class="sha" title="SHA-256 of the package">SHA-256 <code>2dfa81fc69607e76338695cfeb54ff7277e126237cc098727f4239fb4bc3aea4</code><button type="button" class="copy" data-copy="2dfa81fc69607e76338695cfeb54ff7277e126237cc098727f4239fb4bc3aea4" aria-label="Copy the SHA-256">Copy</button></span></p><p class="said">The Echo asks you to accept that it:</p><ul class="caps"><li><span class="cap">storage</span> Keeps up to 16 kB of its own data on this Echo</li><li class="loud"><span class="cap">net.listen</span> Takes connections from devices on your network (4 TCP ports of its own)</li><li class="loud"><span class="cap">net.udp</span> Can be reached from your network</li><li class="loud"><span class="cap">net.ptp</span> Keeps time with AirPlay 2 speakers and other devices on your network (PTP, UDP ports 319 and 320)</li><li class="loud"><span class="cap">net.announce</span> Announces itself on your network, for devices to find (_airplay._tcp on its TCP port 1; _raop._tcp on its TCP port 1)</li><li class="loud"><span class="cap">audio.music</span> Plays sound on this Echo&#x27;s speaker, whenever it likes</li><li><span class="cap">audio.volume</span> Changes this Echo&#x27;s volume</li></ul><p class="dim small">Manifest digest <code>50cdef54e60fc9cd541b5ea0a765f8ce839480b6d2c4244216a9ef4f0f36bdaf</code>. Built by its author's own GitHub Actions from <a href="https://github.com/tukies/hassmic-plugin-airplay2" rel="noopener">its source</a> at <code>a0b5f9edf82d</code>, in its workflow <code>.github/workflows/release.yml</code> for the push of the tag <code>v2</code>, on a machine GitHub hosts, and attested so (<a href="packages/airplay2-2.hmp.sigstore.jsonl">provenance</a>): this index checked that before it listed it. That says which workflow of which commit built it, not what the workflow does: nobody of hassmic's has read either. To check it again: <code>gh attestation verify airplay2-2.hmp --repo tukies/hassmic-plugin-airplay2 --source-digest a0b5f9edf82dee539b11ac2d4955b73b8d6a40ab --source-ref refs/tags/v2 --cert-identity-regex &#x27;^https://github\.com/(?i:tukies/hassmic-plugin-airplay2)/\.github/workflows/release\.yml@refs/tags/v2$&#x27; --signer-digest a0b5f9edf82dee539b11ac2d4955b73b8d6a40ab --deny-self-hosted-runners --predicate-type https://slsa.dev/provenance/v1 --cert-oidc-issuer https://token.actions.githubusercontent.com --format json --bundle airplay2-2.hmp.sigstore.jsonl</code> on <a href="https://github.com/tukies/hassmic-plugin-airplay2/releases/download/v2/airplay2-2.hmp" rel="noopener">the release asset</a> (SHA-256 <code>3fbe84e4b306d47c6732863e6f8c4ae7bd2204291c9910c2b182633198827a63</code>; the package here is that one with the index's listing added).</p></div></article><article class="plugin" id="lyrion" data-tier="community" data-words="lyrion lyrion music server player this echo as a player of lyrion music server (squeezebox), as squeezelite is: lyrion plays to it, groups it with your other players and sets its volume. it finds lyrion on your network and proposes it. nortonko community storage audio.music audio.volume net.server net.discover net.internet keeps up to 1 kb of its own data on this echo plays sound on this echo&#x27;s speaker, whenever it likes changes this echo&#x27;s volume connects to the server you enter searches your network for its server connects to the internet (tcp, any port)"><header><h2><a href="#lyrion">Lyrion Music Server player</a></h2><span class="tier community">Community</span></header><p class="desc">This Echo as a player of Lyrion Music Server (Squeezebox), as Squeezelite is: Lyrion plays to it, groups it with your other players and sets its volume. It finds Lyrion on your network and proposes it.</p><p class="flag">Not reviewed: a community plugin. Nobody of hassmic's has read its code; what it may do is only what the Echo asks you to accept.</p><p class="who">By Nortonko · <a href="https://github.com/Nortonko/hassmic-plugin-lyrion" rel="noopener">source</a> · author key <code title="Compare with what the Echo shows before you press its button">8e83 9f14 5a9d 18ac</code></p><div class="version newest"><div class="vhead"><span class="vname">Version 1.0</span> <span class="dim">(1)</span><span class="meta">240 kB · licence 0BSD · up to 16 MB of memory · every Echo</span></div><p class="speaks dim">Speaks core 1, storage 1, net.server 1, net.discover 1, net.internet 1, audio.music 1, audio.volume 1</p><p class="get"><a class="download" href="packages/lyrion-1.hmp" download>Download lyrion-1.hmp</a><span class="sha" title="SHA-256 of the package">SHA-256 <code>a29272c1244d12d0b46d3e96bd33f5fd1372556e489118083982488f350b4259</code><button type="button" class="copy" data-copy="a29272c1244d12d0b46d3e96bd33f5fd1372556e489118083982488f350b4259" aria-label="Copy the SHA-256">Copy</button></span></p><p class="said">The Echo asks you to accept that it:</p><ul class="caps"><li><span class="cap">storage</span> Keeps up to 1 kB of its own data on this Echo</li><li class="loud"><span class="cap">audio.music</span> Plays sound on this Echo&#x27;s speaker, whenever it likes</li><li><span class="cap">audio.volume</span> Changes this Echo&#x27;s volume</li><li><span class="cap">net.server</span> Connects to the server you enter</li><li class="loud"><span class="cap">net.discover</span> Searches your network for its server</li><li class="loud"><span class="cap">net.internet</span> Connects to the internet (TCP, any port)</li></ul><p class="flag">Broad: net.internet. Read what each lets it do above before you install it.</p><p class="dim small">Manifest digest <code>a53b8d476a44a7b53f19be452cf8f997279b381131a9ce1634c4703e444d2391</code>. Built by its author's own GitHub Actions from <a href="https://github.com/Nortonko/hassmic-plugin-lyrion" rel="noopener">its source</a> at <code>43b5d26a4076</code>, in its workflow <code>.github/workflows/release.yml</code> for the push of the tag <code>v1</code>, on a machine GitHub hosts, and attested so (<a href="packages/lyrion-1.hmp.sigstore.jsonl">provenance</a>): this index checked that before it listed it. That says which workflow of which commit built it, not what the workflow does: nobody of hassmic's has read either. To check it again: <code>gh attestation verify lyrion-1.hmp --repo Nortonko/hassmic-plugin-lyrion --source-digest 43b5d26a4076fa17f7f59106e3c5bf130b663182 --source-ref refs/tags/v1 --cert-identity-regex &#x27;^https://github\.com/(?i:Nortonko/hassmic-plugin-lyrion)/\.github/workflows/release\.yml@refs/tags/v1$&#x27; --signer-digest 43b5d26a4076fa17f7f59106e3c5bf130b663182 --deny-self-hosted-runners --predicate-type https://slsa.dev/provenance/v1 --cert-oidc-issuer https://token.actions.githubusercontent.com --format json --bundle lyrion-1.hmp.sigstore.jsonl</code> on <a href="https://github.com/Nortonko/hassmic-plugin-lyrion/releases/download/v1/lyrion-1.hmp" rel="noopener">the release asset</a> (SHA-256 <code>2518b12052eb954a8cf6cfc30126ea2bc8542bab13f5f7650d68d00f4aa7c428</code>; the package here is that one with the index's listing added).</p></div></article><article class="plugin" id="sip" data-tier="community" data-words="sip phone (sip) the echo as an extension of your phone system (asterisk, freepbx, a fritz!box): a doorbell or a phone can ring it, and home assistant can have it call one. a call rings until answered at the echo. g.711, unencrypted: for your own network. arpena community net.server net.udp call ha.entities ha.actions connects to the server you enter can be reached from your network makes and takes calls: a call coming in is answered only at the echo, one goes out only when home assistant or the settings page asks. hears the room during a call shows in home assistant home assistant can tell it what to do"><header><h2><a href="#sip">Phone (SIP)</a></h2><span class="tier community">Community</span></header><p class="desc">The Echo as an extension of your phone system (Asterisk, FreePBX, a Fritz!Box): a doorbell or a phone can ring it, and Home Assistant can have it call one. A call rings until answered at the Echo. G.711, unencrypted: for your own network.</p><p class="flag">Not reviewed: a community plugin. Nobody of hassmic's has read its code; what it may do is only what the Echo asks you to accept.</p><p class="who">By arpena · <a href="https://github.com/arpena/hassmic-plugin-sip" rel="noopener">source</a> · author key <code title="Compare with what the Echo shows before you press its button">93a5 6c3c 1710 ace6</code></p><div class="version newest"><div class="vhead"><span class="vname">Version 0.1.0</span> <span class="dim">(1)</span><span class="meta">150 kB · licence MIT · up to 16 MB of memory · every Echo</span></div><p class="speaks dim">Speaks core 1, net.server 1, net.udp 1, call 1, ha.entities 1, ha.actions 1</p><p class="get"><a class="download" href="packages/sip-1.hmp" download>Download sip-1.hmp</a><span class="sha" title="SHA-256 of the package">SHA-256 <code>5f39c6485b7dfe6491df2feb8fea19867ac2bad03b312af305cd2660e35759ab</code><button type="button" class="copy" data-copy="5f39c6485b7dfe6491df2feb8fea19867ac2bad03b312af305cd2660e35759ab" aria-label="Copy the SHA-256">Copy</button></span></p><p class="said">The Echo asks you to accept that it:</p><ul class="caps"><li><span class="cap">net.server</span> Connects to the server you enter</li><li class="loud"><span class="cap">net.udp</span> Can be reached from your network</li><li class="loud"><span class="cap">call</span> Makes and takes calls: a call coming in is answered only at the Echo, one goes out only when Home Assistant or the settings page asks. Hears the room during a call</li><li><span class="cap">ha.entities</span> Shows in Home Assistant</li><li><span class="cap">ha.actions</span> Home Assistant can tell it what to do</li></ul><p class="flag">Broad: call. Read what each lets it do above before you install it.</p><p class="dim small">Manifest digest <code>a8a2d7f8fdce54bfdcd053afbaef8f22ca4d2fdf98ba031be7a636c07e034ca2</code>. Built by its author's own GitHub Actions from <a href="https://github.com/arpena/hassmic-plugin-sip" rel="noopener">its source</a> at <code>df7f81845bdc</code>, in its workflow <code>.github/workflows/release.yml</code> for the push of the tag <code>v1</code>, on a machine GitHub hosts, and attested so (<a href="packages/sip-1.hmp.sigstore.jsonl">provenance</a>): this index checked that before it listed it. That says which workflow of which commit built it, not what the workflow does: nobody of hassmic's has read either. To check it again: <code>gh attestation verify sip-1.hmp --repo arpena/hassmic-plugin-sip --source-digest df7f81845bdc25d41e17317f083d2cc28c32924e --source-ref refs/tags/v1 --cert-identity-regex &#x27;^https://github\.com/(?i:arpena/hassmic-plugin-sip)/\.github/workflows/release\.yml@refs/tags/v1$&#x27; --signer-digest df7f81845bdc25d41e17317f083d2cc28c32924e --deny-self-hosted-runners --predicate-type https://slsa.dev/provenance/v1 --cert-oidc-issuer https://token.actions.githubusercontent.com --format json --bundle sip-1.hmp.sigstore.jsonl</code> on <a href="https://github.com/arpena/hassmic-plugin-sip/releases/download/v1/sip-1.hmp" rel="noopener">the release asset</a> (SHA-256 <code>3883eee7ccfe8fec50f0c6267942da2caf5bde2e7a42b8fa3afdd4295d4671e6</code>; the package here is that one with the index's listing added).</p></div></article><article class="plugin" id="speaker-id" data-tier="community" data-words="speaker-id speaker id tells which of up to 3 voices spoke to this echo, learning them by itself from the requests. home assistant gets voice 1, 2 and 3 (on for the last speaker). the audio is not kept and never leaves the echo. bebo-creator community files storage request.audio ha.entities ha.actions reads the files you give it on its page (voice model, up to 16 mb) keeps up to 16 kb of its own data on this echo hears everything said to this echo after the wake word or the button shows in home assistant home assistant can tell it what to do"><header><h2><a href="#speaker-id">Speaker ID</a></h2><span class="tier community">Community</span></header><p class="desc">Tells which of up to 3 voices spoke to this Echo, learning them by itself from the requests. Home Assistant gets Voice 1, 2 and 3 (on for the last speaker). The audio is not kept and never leaves the Echo.</p><p class="flag">Not reviewed: a community plugin. Nobody of hassmic's has read its code; what it may do is only what the Echo asks you to accept.</p><p class="who">By bebo-creator · <a href="https://github.com/bebo-creator/hassmic-plugin-speaker-id" rel="noopener">source</a> · author key <code title="Compare with what the Echo shows before you press its button">a71d 3d59 230a 6670</code></p><div class="version newest"><div class="vhead"><span class="vname">Version 0.4.0</span> <span class="dim">(5)</span><span class="meta">160 kB · licence Apache-2.0 · up to 48 MB of memory · every Echo</span></div><p class="speaks dim">Speaks core 1, files 1, storage 1, request.audio 1, ha.entities 1, ha.actions 1</p><p class="get"><a class="download" href="packages/speaker-id-5.hmp" download>Download speaker-id-5.hmp</a><span class="sha" title="SHA-256 of the package">SHA-256 <code>52f9bbacf69f0abd434a428501d11d53b79c150603c10f66f3e1f9e0159b61a8</code><button type="button" class="copy" data-copy="52f9bbacf69f0abd434a428501d11d53b79c150603c10f66f3e1f9e0159b61a8" aria-label="Copy the SHA-256">Copy</button></span></p><p class="said">The Echo asks you to accept that it:</p><ul class="caps"><li><span class="cap">files</span> Reads the files you give it on its page (Voice model, up to 16 MB)</li><li><span class="cap">storage</span> Keeps up to 16 kB of its own data on this Echo</li><li class="loud"><span class="cap">request.audio</span> Hears everything said to this Echo after the wake word or the button</li><li><span class="cap">ha.entities</span> Shows in Home Assistant</li><li><span class="cap">ha.actions</span> Home Assistant can tell it what to do</li></ul><p class="flag">Broad: request.audio. Read what each lets it do above before you install it.</p><p class="dim small">Manifest digest <code>5d8a5e542bccfe25af8b739dd102512671853e6c794a83fb29a9bb3993fc7818</code>. Built by its author's own GitHub Actions from <a href="https://github.com/bebo-creator/hassmic-plugin-speaker-id" rel="noopener">its source</a> at <code>8e5ad01387b7</code>, in its workflow <code>.github/workflows/release.yml</code> for the push of the tag <code>v5</code>, on a machine GitHub hosts, and attested so (<a href="packages/speaker-id-5.hmp.sigstore.jsonl">provenance</a>): this index checked that before it listed it. That says which workflow of which commit built it, not what the workflow does: nobody of hassmic's has read either. To check it again: <code>gh attestation verify speaker-id-5.hmp --repo bebo-creator/hassmic-plugin-speaker-id --source-digest 8e5ad01387b78799ce4cc52f0836ddcd9fcdcb5f --source-ref refs/tags/v5 --cert-identity-regex &#x27;^https://github\.com/(?i:bebo-creator/hassmic-plugin-speaker-id)/\.github/workflows/release\.yml@refs/tags/v5$&#x27; --signer-digest 8e5ad01387b78799ce4cc52f0836ddcd9fcdcb5f --deny-self-hosted-runners --predicate-type https://slsa.dev/provenance/v1 --cert-oidc-issuer https://token.actions.githubusercontent.com --format json --bundle speaker-id-5.hmp.sigstore.jsonl</code> on <a href="https://github.com/bebo-creator/hassmic-plugin-speaker-id/releases/download/v5/speaker-id-5.hmp" rel="noopener">the release asset</a> (SHA-256 <code>2c5137e5435652f6605dd080b53c7a3d893ab381a8b2e2ffeb5bb4a163b5412e</code>; the package here is that one with the index's listing added).</p></div></article></div>
+<p id="empty" class="hidden">No plugin matches.</p>
+
+<section class="howto" id="install">
+<h2>Install</h2>
+<p>An Echo that reaches the internet reads this list itself: on its settings page, Plugins, then "Browse plugins".
+For one that does not, install from a file:</p>
+<ol>
+<li>Download the plugin's <code>.hmp</code> file here.</li>
+<li>Open the Echo's settings page (the "Web UI" address in Home Assistant, or <code>http://&lt;the Echo's address&gt;:28931</code>),
+then Plugins. Switch plugins on if they are off.</li>
+<li>Choose "Install from file…" and pick the download. The Echo checks the package itself and shows what the plugin may do,
+and the author key's fingerprint: it should read as it does here.</li>
+<li>Press the Echo's action button to accept. Nothing is installed without it.</li>
+</ol>
+<p class="small dim">This page is not what keeps you safe: it is not signed. The Echo checks every package itself (its author's
+signature, and the listing by this index's key) and refuses one that does not hold, whatever any page says.
+An official plugin's update that asks for nothing new installs without the button; anything wider asks again.</p>
+</section>
+</main>
+<footer>
+<p>Listed 2026-12-10 13:52 UTC (serial 1796910725). The same list for programs, signed with the index key:
+<a href="index.json">index.json</a> (<a href="index.json.sig">signature</a>), and what was withdrawn:
+<a href="revoked.json">revoked.json</a> (<a href="revoked.json.sig">signature</a>).
+Source of this list: <a href="https://github.com/Gamer92000/hassmic-plugins" rel="noopener">hassmic-plugins</a>.</p>
+</footer>
+<script>
+(function () {
+  var q = document.getElementById("q"), chips = document.querySelectorAll(".chips button"), tier = "";
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".plugin"));
+  var count = document.getElementById("count"), empty = document.getElementById("empty");
+  function apply() {
+    var words = q.value.toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
+    cards.forEach(function (c) {
+      var hit = (!tier || c.dataset.tier === tier) && words.every(function (w) { return c.dataset.words.indexOf(w) >= 0; });
+      c.classList.toggle("hidden", !hit); if (hit) shown++;
+    });
+    count.textContent = shown === cards.length ? cards.length + (cards.length === 1 ? " plugin" : " plugins")
+                                                : shown + " of " + cards.length + " plugins";
+    empty.classList.toggle("hidden", shown > 0 || cards.length === 0);
+  }
+  chips.forEach(function (b) {
+    b.addEventListener("click", function () {
+      tier = b.dataset.tier;
+      chips.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+      apply();
+    });
+  });
+  q.addEventListener("input", function () {
+    apply();       /* the search in the address, to share; a plugin's own #id link is left alone until one types */
+    try { history.replaceState(null, "", q.value ? "#q=" + encodeURIComponent(q.value) : location.pathname + location.search); } catch (e) {}
+  });
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest && ev.target.closest(".copy"); if (!b) return;
+    var done = function () { var t = b.textContent; b.textContent = "Copied"; setTimeout(function () { b.textContent = t; }, 1200); };
+    if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.copy).then(done, function () {});
+  });
+  var m = /^#q=(.*)$/.exec(location.hash);
+  if (m) { try { q.value = decodeURIComponent(m[1]); } catch (e) {} }
+  apply();
+})();
+</script>
+</body>
+</html>
