@@ -60,6 +60,33 @@
         "audio.music": true,
         "audio.volume": true
       }
+    },
+    {
+      "version": 4,
+      "commit": "3c6db49d67a627f4aaf8b6886db86bffb75acf45",
+      "workflow": ".github/workflows/release.yml",
+      "manifest": "305277621790011c9612fd2c3e9d10d7f29bbd045e0177536176d19815177c31",
+      "package": "https://github.com/tukies/hassmic-plugin-airplay2/releases/download/v4/airplay2-4.hmp",
+      "signature": "035ab0740479b348b79471cd982acde5370217c4653383ee76ac3c6883461ed9cf412c2e72237efa32e0f80dac90da4462681d0acbd7a837f3ffd0d153be5607",
+      "license_sha256": "31b352970ebceb0efab0b6b0700a5537a4e821bd8ee126801b7a821f85c552f7",
+      "capabilities": {
+        "storage": 16,
+        "net.listen": 4,
+        "net.udp": 2,
+        "net.ptp": true,
+        "net.announce": [
+          {
+            "type": "_airplay._tcp",
+            "listen": 0
+          },
+          {
+            "type": "_raop._tcp",
+            "listen": 0
+          }
+        ],
+        "audio.music": true,
+        "audio.volume": true
+      }
     }
   ]
 }
